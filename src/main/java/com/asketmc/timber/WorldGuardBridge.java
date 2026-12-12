@@ -58,11 +58,17 @@ final class WorldGuardBridge implements ProtectionHook {
     @Override
     public Decision canDamage(Player player, LivingEntity target, Location location) {
         if (!present) return Decision.ALLOW;
+        // The feller under their own tree: that is no PvP, and no region rule is about it.
+        if (target.equals(player)) return Decision.ALLOW;
         try {
             LocalPlayer localPlayer = WorldGuardPlugin.inst().wrapPlayer(player);
             RegionQuery query = WorldGuard.getInstance().getPlatform().getRegionContainer().createQuery();
-            boolean allowed = query.testState(BukkitAdapter.adapt(location), localPlayer,
-                    target instanceof Player ? Flags.PVP : Flags.DAMAGE_ANIMALS);
+            // Another player: only where pvp is allowed. A mob: WorldGuard's own rule for hurting animals, a
+            // member may (BUILD) and damage-animals decides for the rest. testState alone reads an unset flag as
+            // deny, so in the wild a trunk never crushed anything.
+            boolean allowed = target instanceof Player
+                    ? query.testState(BukkitAdapter.adapt(location), localPlayer, Flags.PVP)
+                    : query.testBuild(BukkitAdapter.adapt(location), localPlayer, Flags.DAMAGE_ANIMALS);
             return allowed ? Decision.ALLOW : Decision.DENY;
         } catch (RuntimeException | LinkageError error) {
             return Decision.ERROR;
@@ -92,7 +98,10 @@ final class WorldGuardBridge implements ProtectionHook {
         boolean allowed = switch (action) {
             case SOURCE_BREAK -> query.testBuild(BukkitAdapter.adapt(location), player, Flags.BLOCK_BREAK);
             case LAND_ENTITY -> query.testBuild(BukkitAdapter.adapt(location), player, Flags.BUILD);
-            case TRUNK_INTERACT -> query.testState(BukkitAdapter.adapt(location), player, Flags.INTERACT);
+            // WorldGuard's own rule for touching something on the land: a member may (BUILD), and the
+            // interact flag decides for the rest. testState alone reads an unset interact as deny, so
+            // in the wild, where no region sets it, every trunk refused every hit.
+            case TRUNK_INTERACT -> query.testBuild(BukkitAdapter.adapt(location), player, Flags.INTERACT);
             case ITEM_DROP -> query.testState(BukkitAdapter.adapt(location), player, Flags.ITEM_DROP);
         };
         return allowed ? Decision.ALLOW : Decision.DENY;
