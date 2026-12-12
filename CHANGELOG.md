@@ -13,7 +13,9 @@ Keep a Changelog format.
   `interact` flag with `testState`, which reads an unset flag as deny, so in the wild every hit on a
   felled trunk was silently refused. It now uses `testBuild`, WorldGuard's own rule for touching the land.
 - Let a landing trunk crush mobs, and the feller under their own tree, outside regions, as
-  `crush.hit-mobs` and `crush.hit-players` promise. Other players are still protected unless `pvp` is allowed.
+  `crush.hit-mobs` and `crush.hit-players` promise. Hostile mobs are never protected, as in WorldGuard.
+- With `crush.pvp: true`, other players are crushed wherever WorldGuard allows PvP: an unset `pvp` flag no
+  longer reads as deny. Regions that deny `pvp` still protect them.
 
 ## [1.0.10] - 2026-07-20
 
