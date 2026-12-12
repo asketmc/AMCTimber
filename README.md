@@ -197,6 +197,9 @@ and **per-locale messages** (`messages.yml`, MiniMessage) are all configurable t
 - WorldGuard maps source break, landing, trunk interaction, item-drop, PvP, and mob-damage operations to
   `BLOCK_BREAK`, `BUILD`, `INTERACT`, `ITEM_DROP`, `PVP`, and `DAMAGE_ANIMALS`. Towny independently maps
   them to `DESTROY`, `BUILD`, `SWITCH`, and `ITEM_USE`, including wilderness. Hook errors deny by default.
+  WorldGuard source break, landing, trunk interaction and mob damage follow its build rule (a region member
+  may, the flag decides for everyone else, the wilderness allows); other players are crushed unless a region
+  denies `pvp` (and only with `crush.pvp: true`); hostile mobs are never protected, as in WorldGuard itself.
 - Conservative transformed display cubes, complete interaction hitboxes, and deterministic item sinks are
   authorized before source removal and rechecked at landing, trunk use, and delivery. Crush damage is
   attributed to the felling player so cancellable combat-policy listeners see the actual actor and target.

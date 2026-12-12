@@ -5,6 +5,18 @@ Keep a Changelog format.
 
 ## [Unreleased]
 
+## [1.0.11] - 2026-12-12
+
+### Fixed
+
+- Let players chop felled trunks outside WorldGuard regions. The trunk check asked WorldGuard's
+  `interact` flag with `testState`, which reads an unset flag as deny, so in the wild every hit on a
+  felled trunk was silently refused. It now uses `testBuild`, WorldGuard's own rule for touching the land.
+- Let a landing trunk crush mobs, and the feller under their own tree, outside regions, as
+  `crush.hit-mobs` and `crush.hit-players` promise. Hostile mobs are never protected, as in WorldGuard.
+- With `crush.pvp: true`, other players are crushed wherever WorldGuard allows PvP: an unset `pvp` flag no
+  longer reads as deny. Regions that deny `pvp` still protect them.
+
 ## [1.0.10] - 2026-07-20
 
 ### Added
@@ -184,6 +196,7 @@ First public release, extracted and generalised from the internal asketmc build.
 - `/amctimber selftest`.
 - JUnit 5 server-free unit test suite.
 
+[1.0.11]: https://github.com/asketmc/AMCTimber/releases/tag/v1.0.11
 [1.0.10]: https://github.com/asketmc/AMCTimber/releases/tag/v1.0.10
 [1.0.9]: https://github.com/asketmc/AMCTimber/releases/tag/v1.0.9
 [1.0.8]: https://github.com/asketmc/AMCTimber/releases/tag/v1.0.8
